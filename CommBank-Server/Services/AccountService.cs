@@ -13,8 +13,12 @@ public class AccountsService : IAccountsService
         _accountsCollection = mongoDatabase.GetCollection<Account>("Accounts");
     }
 
-    public async Task<List<Account>> GetAsync() =>
-        await _accountsCollection.Find(_ => true).ToListAsync();
+    public async Task<List<Account>> GetAsync()
+{
+    var count = await _accountsCollection.CountDocumentsAsync(_ => true);
+    Console.WriteLine("ACCOUNTS COUNT = " + count);
+    return await _accountsCollection.Find(_ => true).ToListAsync();
+}
 
     public async Task<Account?> GetAsync(string id) =>
         await _accountsCollection.Find(x => x.Id == id).FirstOrDefaultAsync();

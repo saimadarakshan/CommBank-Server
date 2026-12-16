@@ -11,8 +11,17 @@ builder.Services.AddSwaggerGen();
 
 builder.Configuration.SetBasePath(Directory.GetCurrentDirectory()).AddJsonFile("Secrets.json");
 
-var mongoClient = new MongoClient(builder.Configuration.GetConnectionString("CommBank"));
+
+var connectionString = builder.Configuration.GetConnectionString("CommBank");
+var settings = MongoClientSettings.FromConnectionString(connectionString);
+settings.SslSettings = new SslSettings
+{
+    CheckCertificateRevocation = false
+};
+var mongoClient = new MongoClient(settings);
 var mongoDatabase = mongoClient.GetDatabase("CommBank");
+Console.WriteLine("DB NAME: " + mongoDatabase.DatabaseNamespace.DatabaseName);
+Console.WriteLine("CS (masked): " + connectionString.Split('@')[0] + "@...");
 
 IAccountsService accountsService = new AccountsService(mongoDatabase);
 IAuthService authService = new AuthService(mongoDatabase);
